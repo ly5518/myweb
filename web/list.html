@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>v-for 示例</title>
+
+    <!-- 引入 Vue -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
+
+<body>
+
+<div id="app">
+
+    <h2>学生信息管理系统</h2>
+
+    <!-- 输入区域 -->
+    姓名：
+    <input v-model="name">
+
+    年龄：
+    <input v-model="age">
+
+    <button @click="addStudent">添加学生</button>
+
+    <!-- 表格区域 -->
+    <table>
+
+        <tr>
+            <th>编号</th>
+            <th>姓名</th>
+            <th>年龄</th>
+            <th>操作</th>
+        </tr>
+
+        <!-- v-for 循环渲染 -->
+        <tr v-for="(stu,index) in students" :key="stu.id">
+
+            <td>{{ index + 1 }}</td>
+            <td>{{ stu.name }}</td>
+            <td>{{ stu.age }}</td>
+
+            <td>
+                <button @click="removeStudent(index)">删除</button>
+            </td>
+
+        </tr>
+
+    </table>
+
+</div>
+
+
+<script>
+
+const app = Vue.createApp({
+
+    data() {
+
+        return {
+
+            name: '',
+            age: '',
+
+            students: [
+                {id:1,name:'张三',age:20},
+                {id:2,name:'李四',age:21},
+                {id:3,name:'王五',age:22}
+            ]
+
+        }
+
+    },
+
+    methods: {
+
+        addStudent() {
+
+            if(this.name === '' || this.age === '')
+            {
+                alert("姓名或年龄不能为空")
+                return
+            }
+
+            this.students.push({
+
+                id: Date.now(),
+                name: this.name,
+                age: this.age
+
+            })
+
+            this.name = ''
+            this.age = ''
+
+        },
+
+        removeStudent(index) {
+
+            this.students.splice(index,1)
+
+        }
+
+    }
+
+})
+
+app.mount("#app")
+
+</script>
+
+</body>
+</html>

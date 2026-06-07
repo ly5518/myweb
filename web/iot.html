@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>物联网温湿度监测系统</title>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts/dist/echarts.min.js"></script>
+
+    <style>
+        body {
+            font-family: "Microsoft YaHei";
+            background: #f5f7fa;
+            padding: 30px;
+        }
+
+        .container {
+            width: 900px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        .data-box {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+        }
+
+        .card {
+            width: 200px;
+            background: #eef5ff;
+            padding: 20px;
+            text-align: center;
+            border-radius: 8px;
+        }
+
+        .value {
+            font-size: 32px;
+            color: #409eff;
+            font-weight: bold;
+        }
+
+        .btn-box {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        button {
+            margin: 8px;
+            padding: 10px 20px;
+            border: none;
+            color: white;
+            background: #409eff;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button.danger {
+            background: #f56c6c;
+        }
+
+        button.success {
+            background: #67c23a;
+        }
+
+        #chart {
+            width: 100%;
+            height: 400px;
+        }
+
+        .msg {
+            text-align: center;
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+
+<div id="app" class="container">
+
+    <h2>物联网温湿度实时监测系统</h2>
+
+    <div class="data-box">
+        <div class="card">
+            <div>当前温度</div>
+            <div class="value">{{ temperature }} ℃</div>
+        </div>
+
+        <div class="card">
+            <div>当前湿度</div>
+            <div class="value">{{ humidity }} %</div>
+        </div>
+    </div>
+
+    <div class="btn-box">
+        <button @click="openSerial">打开串口</button>
+        <button class="danger" @click="closeSerial">关闭串口</button>
+        <button class="success" @click="startReceive">开始接收数据</button>
+        <button class="danger" @click="stopReceive">停止接收数据</button>
+    </div>
+
+    <p class="msg">{{ msg }}</p>
+
+    <div id="chart"></div>
+
+</div>
+
+<script>
+const app = Vue.createApp({
+    data() {
+        return {
+            temperature: 0,
+            humidity: 0,
+            msg: '',
+            timer: null,
+
+            timeList: [],
+            tempList: [],
+            humList: [],
+
+            chart: null
+        }
+    },
+
+    mounted() {
+        this.initChart()
+    },
+
+    methods: {
+        openSerial() {
+            axios.get('http://127.0.0.1:8000/students/open_serial/')
+                .then(res => {
+                    this.msg = res.data.msg
+                })
+        },
+
+        closeSerial() {
+            axios.get('http://127.0.0.1:8000/students/close_serial/')
+                .then(res => {
+                    this.msg = res.data.msg
+                })
+        },
+
+        startReceive() {
+            axios.get('http://127.0.0.1:8000/students/start_receive/')
+                .then(res => {
+                    this.msg = res.data.msg
+
+                    if (res.data.code === 200) {
+                        this.startTimer()
+                    }
+                })
+        },
+
+        stopReceive() {
+            axios.get('http://127.0.0.1:8000/students/stop_receive/')
+                .then(res => {
+                    this.msg = res.data.msg
+                    clearInterval(this.timer)
+                    this.timer = null
+                })
+        },
+
+        startTimer() {
+            if (this.timer) {
+                clearInterval(this.timer)
+            }
+
+            this.timer = setInterval(() => {
+                this.getSensorData()
+            }, 1000)
+        },
+
+        getSensorData() {
+        //没有下位机用这个模拟数据 http://127.0.0.1:8000/students/get_mock_data/
+        //有真实下位机用这个 http://127.0.0.1:8000/students/get_sensor_data/
+            axios.get('http://127.0.0.1:8000/students/get_mock_data/')
+                .then(res => {
+                    let data = res.data.data
+
+                    this.temperature = data.temperature
+                    this.humidity = data.humidity
+
+                    this.timeList.push(data.time)
+                    this.tempList.push(data.temperature)
+                    this.humList.push(data.humidity)
+
+                    if (this.timeList.length > 10) {
+                        this.timeList.shift()
+                        this.tempList.shift()
+                        this.humList.shift()
+                    }
+
+                    this.updateChart()
+                })
+        },
+
+        initChart() {
+            this.chart = echarts.init(document.getElementById('chart'))
+
+            this.chart.setOption({
+                title: {
+                    text: '温湿度实时变化曲线'
+                },
+                tooltip: {
+                    trigger: 'axis'
+                },
+                legend: {
+                    data: ['温度', '湿度']
+                },
+                xAxis: {
+                    type: 'category',
+                    data: this.timeList
+                },
+                yAxis: {
+                    type: 'value'
+                },
+                series: [
+                    {
+                        name: '温度',
+                        type: 'line',
+                        data: this.tempList,
+                        smooth: true
+                    },
+                    {
+                        name: '湿度',
+                        type: 'line',
+                        data: this.humList,
+                        smooth: true
+                    }
+                ]
+            })
+        },
+
+        updateChart() {
+            this.chart.setOption({
+                xAxis: {
+                    data: this.timeList
+                },
+                series: [
+                    {
+                        name: '温度',
+                        data: this.tempList
+                    },
+                    {
+                        name: '湿度',
+                        data: this.humList
+                    }
+                ]
+            })
+        }
+    }
+})
+
+app.mount('#app')
+</script>
+
+</body>
+</html>

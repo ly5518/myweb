@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>Vue快速入门</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
+<body>
+    <div id="app">
+        <h2>{{ message }}</h2>
+        <input v-model="username" placeholder="请输入用户名">
+        <p>当前输入：{{ username }}</p>
+        <button @click="showInfo">点击按钮</button>
+    </div>
+
+    <script>
+        const app = Vue.createApp({
+            data() {
+                return {
+                    message: '欢迎学习 Vue',
+                    username: ''
+                }
+            },
+            methods: {
+                showInfo() {
+                    alert('你输入的用户名是：' + this.username)
+                }
+            }
+        })
+        app.mount('#app')
+    </script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>后台数据绘制折线图</title>
+
+    <!-- 引入 Vue3 -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+    <!-- 引入 axios -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+    <!-- 引入 ECharts -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts/dist/echarts.min.js"></script>
+</head>
+
+<body>
+
+<div id="app">
+
+    <h2>学生成绩折线图</h2>
+
+    <button @click="loadChartData">从后台获取数据并绘制折线图</button>
+
+    <p>{{ msg }}</p>
+
+    <div id="main" style="width:700px;height:400px;"></div>
+
+</div>
+
+<script>
+const app = Vue.createApp({
+
+    data() {
+        return {
+            msg: ''
+        }
+    },
+
+    methods: {
+
+        loadChartData() {
+            axios.get('http://127.0.0.1:8000/students/score_line/')
+            .then(response => {
+
+                this.msg = '数据获取成功，折线图已生成'
+
+                let names = response.data.names
+                let scores = response.data.scores
+
+                let chart = echarts.init(document.getElementById('main'))
+
+                let option = {
+                    title: {
+                        text: '学生成绩统计'
+                    },
+
+                    tooltip: {
+                        trigger: 'axis'
+                    },
+
+                    xAxis: {
+                        type: 'category',
+                        data: names
+                    },
+
+                    yAxis: {
+                        type: 'value'
+                    },
+
+                    series: [
+                        {
+                            name: '成绩',
+                            type: 'line',
+                            data: scores,
+                            smooth: true,
+                            showSymbol: true
+                        }
+                    ]
+                }
+
+                chart.setOption(option)
+
+            })
+            .catch(error => {
+                this.msg = '数据获取失败'
+                console.log(error)
+            })
+        }
+
+    }
+
+})
+
+app.mount('#app')
+</script>
+
+</body>
+</html>

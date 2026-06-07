@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>Vue + Django 登录</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+</head>
+<body>
+    <div id="app">
+        <h2>登录页面</h2>
+
+        <p>
+            用户名：
+            <input type="text" v-model="username">
+        </p>
+
+        <p>
+            密码：
+            <input type="password" v-model="password">
+        </p>
+
+        <button @click="login">登录</button>
+
+        <p>{{ msg }}</p>
+    </div>
+
+    <script>
+        const app = Vue.createApp({
+            data() {
+                return {
+                    username: '',
+                    password: '',
+                    msg: ''
+                }
+            },
+            methods: {
+                login() {
+                    if (this.username === '' || this.password === '') {
+                        this.msg = '用户名和密码不能为空'
+                        return
+                    }
+
+                    axios.post('http://127.0.0.1:8000/students/test/', {
+                        username: this.username,
+                        password: this.password
+                    })
+                    .then(response => {
+                        this.msg = response.data.msg
+                    })
+                    .catch(error => {
+                        console.error(error)
+                        this.msg = '请求失败'
+                    })
+                }
+            }
+        })
+
+        app.mount('#app')
+    </script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>ECharts 折线图</title>
+
+    <!-- 引入 Vue3 -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+    <!-- 引入 ECharts -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts/dist/echarts.min.js"></script>
+</head>
+
+<body>
+
+<div id="app">
+
+    <h2>学生成绩折线图(前端数据)</h2>
+
+    <!-- 图表容器 -->
+    <div id="main" style="width:700px;height:400px;"></div>
+
+</div>
+
+<script>
+
+const app = Vue.createApp({
+
+    data() {
+        return {
+
+            // X轴数据
+            names: ['张三', '李四', '王五', '赵六', '小明'],
+
+            // Y轴数据
+            scores: [80, 92, 75, 88, 95]
+
+        }
+    },
+
+    mounted() {
+
+        // 页面加载后绘图
+        this.drawChart()
+
+    },
+
+    methods: {
+
+        drawChart() {
+
+            // 初始化图表
+            let chart = echarts.init(document.getElementById('main'))
+
+            // 图表配置
+            let option = {
+
+                // 标题
+                title: {
+                    text: '学生成绩统计'
+                },
+
+                // 鼠标悬停提示
+                tooltip: {
+                    trigger: 'axis'
+                },
+
+                // X轴
+                xAxis: {
+                    type: 'category',
+                    data: this.names
+                },
+
+                // Y轴
+                yAxis: {
+                    type: 'value'
+                },
+
+                // 数据系列
+                series: [
+                    {
+                        name: '成绩',
+
+                        // 折线图
+                        type: 'line',
+
+                        // 数据
+                        data: this.scores,
+
+                        // 显示数据点
+                        showSymbol: true,
+
+                        // 平滑曲线
+                        smooth: true
+                    }
+                ]
+            }
+
+            // 设置配置项
+            chart.setOption(option)
+
+        }
+
+    }
+
+})
+
+app.mount('#app')
+
+</script>
+
+</body>
+</html>
